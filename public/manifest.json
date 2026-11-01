@@ -1,0 +1,21 @@
+{
+  "theme_color": "#000000",
+  "background_color": "#DEAC3B",
+  "display": "standalone",
+  "scope": "/",
+  "name": "Kinho Pizza - kinhopizzas.com.br",
+  "short_name": "Kinho Pizza",
+  "description": "Pizzas italianas na conveni\u00eancia do seu WhatsApp",
+  "icons": [
+      {
+          "src": "/android-chrome-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+      },
+      {
+          "src": "/android-chrome-512x512.png",
+          "sizes": "512x512",
+          "type": "image/png"
+      }
+  ]
+}
