@@ -5,8 +5,7 @@ import {
   uploadBytes,
   listAll,
   getDownloadURL,
-  deleteObject,
-  StorageReference,
+  deleteObject
 } from 'firebase/storage';
 
 async function copyToClipboard(text) {

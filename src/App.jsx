@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import './App.css';
 import Cardapio from './Components/Cardapio';
-import Pedido from './Components/Pedido';
+import Pedido from './Components/Layout2025Green/Pedido';
 import Footer from './Components/Footer';
 import Header from './Components/Layout2025Green/Header';
 import { AuthProvider } from './store/AuthProvider';
@@ -21,7 +21,7 @@ function App() {
         />
         <div>
           {showPortal ? (
-            <Pedido showCardapio={() => setShowPortal((prev) => !prev)} />
+            <Pedido showCardapio={() => setShowPortal((prev) => !prev)} /> 
           ) : (
             <Cardapio flavor={flavor} />
           )}

@@ -1,7 +1,6 @@
-import { Dispatch, SetStateAction, useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { PizzaContext } from '../../store/PizzaContext';
 import PedidoItem from './PedidoItem';
-import { OrderCalculated } from '../../Interfaces/Types';
 import { FaWhatsapp } from "react-icons/fa";
 import { child, get, getDatabase, ref } from 'firebase/database';
 
@@ -124,7 +123,7 @@ function Pedido({ showCardapio }) {
 
   return (
     <section className='pt-28 pb-10 gap-4 mx-auto flex flex-col items-center justify-center'>
-      <div className={`w-11/12 md:w-96 rounded-md px-3 py-2 mt-4 flex flex-row flex-nowrap items-center gap-1 transition-all ${nameAlert ? 'border-2 border-red-500 bg-red-100 dark:bg-red-900' : 'border-[#6a7862] border-[1px] '}`}>
+      <div className={`w-11/12 md:w-96 rounded-md px-3 py-2 mt-4 flex flex-row flex-nowrap items-center gap-1 transition-all ${nameAlert ? 'border-2 border-red-500 bg-red-100 dark:bg-red-900' : 'border-[#6a7862] border'}`}>
         <span className='font-semibold'>NOME: </span>
         <input
 					id='nome'
@@ -137,7 +136,7 @@ function Pedido({ showCardapio }) {
           onKeyDown={(e) => nameWithEnter(e)}
         />
       </div>
-      <div className={`w-11/12 md:w-96 rounded-md px-3 py-2 flex flex-row flex-nowrap items-center gap-1 transition-all ${diaAlert ? 'border-2 border-red-500 bg-red-100 dark:bg-red-900' : 'border-[#6a7862] border-[1px] '}`}>
+      <div className={`w-11/12 md:w-96 rounded-md px-3 py-2 flex flex-row flex-nowrap items-center gap-1 transition-all ${diaAlert ? 'border-2 border-red-500 bg-red-100 dark:bg-red-900' : 'border-[#6a7862] border '}`}>
         <span className='font-semibold'>RETIRAR: </span>
         <div className={`flex items-left ml-2 justify-left gap-2 w-full ${diaAlert && 'bg-red-100 dark:bg-red-900'}`}>
           { retiradias.map((d, idx) => (
@@ -150,13 +149,13 @@ function Pedido({ showCardapio }) {
                 onChange={ () => handleDia(d.nome) }
                 className='mr-1'
               />
-              { d.nome }
+              { d.id }
             </label>
             )) }
         </div>
       </div>
 
-      <div className='w-11/12 md:w-96 rounded-md px-3 py-2 flex flex-row flex-nowrap items-center gap-1 transition-all border-[#6a7862] border-[1px]'>
+      <div className='w-11/12 md:w-96 rounded-md px-3 py-2 flex flex-row flex-nowrap items-center gap-1 transition-all border-[#6a7862] border'>
           <FaWhatsapp />
           <input
 						id='numero'
@@ -188,7 +187,7 @@ function Pedido({ showCardapio }) {
           ))}
         </div>
       </div>
-      <div className='w-11/12 md:w-96 border-[1px] rounded-md px-3 py-2 flex flex-row flex-nowrap items-center justify-between gap-1'>
+      <div className='w-11/12 md:w-96 border rounded-md px-3 py-2 flex flex-row flex-nowrap items-center justify-between gap-1'>
         <div className='flex flex-col text-xs font-semibold'>
           <div className='flex gap-1'>
             TOTAL:
@@ -213,7 +212,6 @@ function Pedido({ showCardapio }) {
       </div>
       <button
         className={ buttonClass }
-        // className='border-[#6a7862] text-[#6a7862] border-[1px] py-2 px-6 rounded-md font-semibold text-sm w-60'
         onClick={ () => showCardapio() }
       >
         ADICIONAR MAIS ITENS

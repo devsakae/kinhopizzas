@@ -1,7 +1,7 @@
 'use strict';
 
 const buttonClass =
-  'border-[#F9F5E9] border-[1px] text-[#47573D] w-full rounded-md py-1 font-semibold border-opacity-40 bg-white disabled:text-[#F9F5E9] dark:disabled:[#47573d] hover:bg-[#47573d] hover:text-[#FFFFFF] disabled:bg-[#47573d] shadow-[4px_4px_2px_-3px_rgba(0,_0,_0,_0.1)]';
+  'border-[#F9F5E9] border-[1px] text-[#47573D] w-full rounded-md py-1 font-semibold border-opacity-40 bg-[#b4bfae] hover:bg-[#47573d] disabled:bg-[#47573d] disabled:text-white hover:text-white hover:cursor-pointer shadow-[4px_4px_2px_-3px_rgba(0,_0,_0,_0.1)]';
 
 function Header({ portalFunction, chooseFlavor, flavor, portalVariable }) {
   return (
