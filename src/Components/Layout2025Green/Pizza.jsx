@@ -45,7 +45,7 @@ const Pizza = ({ sabor }) => {
             {sabor.name}
           </h1>
           <legend className='text-[10px] md:text-xs font-semibold leading-3'>
-            {sabor.ingredients.map((ing, idx) =>
+            {(sabor.ingredients || []).map((ing, idx) =>
               idx > 0
                 ? `, ${ing.toLowerCase()}`
                 : ing.charAt(0).toUpperCase() + ing.substring(1),
