@@ -18,7 +18,8 @@ const Cardapio = ({ flavor }) => {
         : (
           <div className='mt-4 flex flex-col gap-y-2 gap-4 items-center justify-around md:grid md:grid-cols-2 w-full'>
             {cardapio
-              ?.filter((pie) =>
+              ?.filter((pie) => pie.ativo !== false)
+              .filter((pie) =>
                 flavor === 'todas'
                   ? pie
                   : flavor === 'vegana'
