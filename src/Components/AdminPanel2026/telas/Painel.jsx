@@ -2,13 +2,13 @@ import { useEffect } from 'react';
 import { useAdmin } from '../AdminContext';
 import { Barras, Cabecalho, Cartao, Etiqueta, Kpi, Miniatura, Titulo, Vazio } from '../ui';
 import {
-  brl, dataPedido, ESTOQUE_BAIXO, itensPedido, nomeCliente, qtdPizzas, STATUS, tempoDesde, valorPedido,
+  brl, brlCurto, dataPedido, diaMaisComum, ESTOQUE_BAIXO, itensPedido, nomeCliente, qtdPizzas, STATUS, tempoDesde, valorPedido,
 } from '../util';
 
 const SETE_DIAS = 7 * 24 * 60 * 60 * 1000;
 
 export default function Painel() {
-  const { pedidos, arquivo, carregarArquivo, pizzas, dias, alternarDia, urlDaFoto, carregado } = useAdmin();
+  const { user, pedidos, arquivo, carregarArquivo, pizzas, dias, alternarDia, urlDaFoto, carregado } = useAdmin();
 
   useEffect(() => {
     carregarArquivo().catch(() => {});
@@ -46,9 +46,30 @@ export default function Painel() {
       ? `${pizzasNaFila} pizza${pizzasNaFila > 1 ? 's' : ''} na fila`
       : 'Nenhuma pizza na fila';
 
+  const primeiroNome = (user?.displayName || '').split(' ')[0];
+  const hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const proximaRetirada = diaMaisComum(fila);
+
   return (
     <>
+      <div className='lg:hidden mb-4'>
+        <h1 className='text-[26px] font-extrabold tracking-tight leading-tight'>{primeiroNome ? `Olá, ${primeiroNome}` : 'Olá!'}</h1>
+        <p className='text-[15px] text-mudo first-letter:uppercase'>{hoje}</p>
+      </div>
+
+      <div className='lg:hidden bg-tomate text-white rounded-2xl p-4 grid gap-1 mb-3'>
+        <span className='text-sm text-white/90'>{proximaRetirada ? `Para assar até ${proximaRetirada}` : 'Fila de produção'}</span>
+        <b className='text-[34px] font-extrabold tracking-tight leading-none'>
+          {carregado.pedidos ? `${pizzasNaFila} pizza${pizzasNaFila === 1 ? '' : 's'}` : '...'}
+        </b>
+        <span className='text-sm text-white/90'>{fila.length} pedido(s) na fila</span>
+        <a href='#pedidos' className='mt-2 min-h-11 rounded-xl bg-white text-tomate font-bold grid place-items-center'>
+          Abrir fila de produção
+        </a>
+      </div>
+
       <Cabecalho
+        className='hidden lg:flex'
         titulo={titulo}
         subtitulo={fila.length ? `${fila.length} pedido(s) esperando produção.` : 'Todos os pedidos foram preparados.'}
       >
@@ -57,19 +78,21 @@ export default function Painel() {
         </a>
       </Cabecalho>
 
-      <div className='grid gap-3 grid-cols-2 xl:grid-cols-4 mb-4'>
-        <Kpi destaque rotulo='Na fila de produção' valor={`${fila.length} pedidos`} detalhe={`${pizzasNaFila} pizzas`} />
+      <div className='grid gap-2 lg:gap-3 grid-cols-3 lg:grid-cols-2 xl:grid-cols-4 mb-4'>
+        <div className='hidden lg:block'>
+          <Kpi destaque rotulo='Na fila de produção' valor={`${fila.length} pedidos`} detalhe={`${pizzasNaFila} pizzas`} />
+        </div>
         <Kpi rotulo='Prontas para retirada' valor={prontas.length} />
         <Kpi
           rotulo='Aguardando pagamento'
-          valor={brl(aReceber.reduce((s, p) => s + valorPedido(p), 0))}
+          valor={brlCurto(aReceber.reduce((s, p) => s + valorPedido(p), 0))}
           cor='text-ouro'
           detalhe={`${aReceber.length} pedido(s)`}
         />
         <Kpi
           rotulo='Vendido em 7 dias'
-          valor={arquivo ? brl(vendidoSemana) : '...'}
-          detalhe={arquivo ? 'inclui arquivados' : 'carregando arquivo'}
+          valor={arquivo ? brlCurto(vendidoSemana) : '...'}
+          detalhe={arquivo ? <span className='hidden lg:inline'>inclui arquivados</span> : 'carregando'}
         />
       </div>
 
@@ -94,7 +117,7 @@ export default function Painel() {
                     className={`min-h-13 rounded-xl border text-sm font-bold ${d.entrega ? 'bg-verde text-white border-verde' : 'bg-fundo border-linha'}`}
                   >
                     {d.id}
-                    <small className='block font-medium text-[12px] opacity-80'>{d.entrega ? 'aberto' : 'fechado'}</small>
+                    <small className='hidden lg:block font-medium text-[12px] opacity-80'>{d.entrega ? 'aberto' : 'fechado'}</small>
                   </button>
                 ))}
               </div>

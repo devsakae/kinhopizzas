@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAdmin } from '../AdminContext';
-import { Botao, Cabecalho, campo, Confirmacao, Etiqueta, Icone, Modal, Segmento, Vazio } from '../ui';
+import { Botao, Cabecalho, campo, Chave, Confirmacao, Etiqueta, Icone, Modal, Segmento, Vazio } from '../ui';
 import {
   brl, dataPedido, itensPedido, linkWhatsApp, mensagemPronta, nomeCliente, qtdPizzas, STATUS, tempoDesde,
   valorPedido,
@@ -32,27 +32,27 @@ function CartaoPedido({ pedido, somenteLeitura, aoAvancar, aoPagar, aoAbrir, aoW
         ))}
       </div>
       {!somenteLeitura && (
-        <div className='flex flex-wrap gap-1.5 items-center'>
+        <div className='grid grid-cols-[auto_minmax(0,1fr)] gap-2 lg:flex lg:flex-wrap lg:gap-1.5 lg:items-center'>
           <button
             type='button'
             onClick={aoPagar}
-            className={`min-h-10 px-3 rounded-xl text-sm font-bold ${pedido.pago ? 'bg-menta text-folha' : 'bg-ouro-claro text-ouro'}`}
+            className={`min-h-11 lg:min-h-10 px-3 rounded-xl text-sm font-bold ${pedido.pago ? 'bg-menta text-folha' : 'bg-ouro-claro text-ouro'}`}
             title='Alternar pagamento'
           >
             {brl(valorPedido(pedido))} · {pedido.pago ? 'pago' : 'a pagar'}
           </button>
           {pedido.phone && pedido.status !== 'entregue' && (
-            <button type='button' onClick={aoWhatsApp} aria-label='Abrir WhatsApp' className='w-10 h-10 grid place-items-center rounded-xl border border-linha text-folha'>
+            <button type='button' onClick={aoWhatsApp} aria-label='Abrir WhatsApp' className='w-10 h-10 hidden lg:grid place-items-center rounded-xl border border-linha text-folha'>
               <Icone nome='whatsapp' />
             </button>
           )}
           {pedido.status === 'recente' && (
-            <button type='button' onClick={aoCancelar} aria-label='Cancelar pedido' className='w-10 h-10 grid place-items-center rounded-xl border border-linha text-tomate'>
+            <button type='button' onClick={aoCancelar} aria-label='Cancelar pedido' className='w-10 h-10 hidden lg:grid place-items-center rounded-xl border border-linha text-tomate'>
               <Icone nome='lixo' />
             </button>
           )}
           {st.proximo && (
-            <Botao tipo='verde' className='ml-auto min-h-10 text-sm' onClick={aoAvancar}>
+            <Botao tipo='verde' className='lg:ml-auto lg:min-h-10 text-[15px] lg:text-sm' onClick={aoAvancar}>
               {st.acao}
             </Botao>
           )}
@@ -72,6 +72,7 @@ export default function Pedidos() {
   const [limite, setLimite] = useState(LIMITE_ENTREGUES);
   const [aberto, setAberto] = useState(null);
   const [confirmar, setConfirmar] = useState(null);
+  const [mostrarBusca, setMostrarBusca] = useState(false);
 
   const fonte = verArquivo ? arquivo || [] : pedidos;
   const termo = busca.trim().toLowerCase();
@@ -132,20 +133,44 @@ export default function Pedidos() {
       <Cabecalho
         titulo={verArquivo ? 'Pedidos arquivados' : 'Pedidos'}
         subtitulo={
-          verArquivo
-            ? `${fonte.length} pedidos no arquivo.`
-            : 'Na fila, pronta, entregue. Ao marcar como pronta, o WhatsApp do cliente abre com a mensagem.'
+          verArquivo ? (
+            `${fonte.length} pedidos no arquivo.`
+          ) : (
+            <span className='hidden lg:inline'>Na fila, pronta, entregue. Ao marcar como pronta, o WhatsApp do cliente abre com a mensagem.</span>
+          )
         }
       >
-        <Botao onClick={alternarArquivo}>{verArquivo ? 'Voltar aos pedidos' : 'Ver arquivados'}</Botao>
-        {!verArquivo && (
-          <Botao tipo='verde' onClick={pedirArquivamento}>
-            <Icone nome='arquivo' /> Arquivar entregues
-          </Botao>
-        )}
+        <span className='lg:hidden flex gap-2'>
+          <button
+            type='button'
+            onClick={() => setMostrarBusca((v) => !v)}
+            aria-pressed={mostrarBusca}
+            aria-label='Buscar e filtrar'
+            className={`w-11 h-11 grid place-items-center rounded-xl border ${mostrarBusca || termo || filtro !== 'todos' ? 'bg-verde text-white border-verde' : 'bg-white border-linha'}`}
+          >
+            <Icone nome='busca' />
+          </button>
+          <button
+            type='button'
+            onClick={alternarArquivo}
+            aria-pressed={verArquivo}
+            aria-label={verArquivo ? 'Voltar aos pedidos' : 'Ver arquivados'}
+            className={`w-11 h-11 grid place-items-center rounded-xl border ${verArquivo ? 'bg-verde text-white border-verde' : 'bg-white border-linha'}`}
+          >
+            <Icone nome='arquivo' />
+          </button>
+        </span>
+        <span className='hidden lg:flex gap-2'>
+          <Botao onClick={alternarArquivo}>{verArquivo ? 'Voltar aos pedidos' : 'Ver arquivados'}</Botao>
+          {!verArquivo && (
+            <Botao tipo='verde' onClick={pedirArquivamento}>
+              <Icone nome='arquivo' /> Arquivar entregues
+            </Botao>
+          )}
+        </span>
       </Cabecalho>
 
-      <div className='flex flex-wrap gap-2.5 mb-4'>
+      <div className={`${mostrarBusca ? 'flex' : 'hidden'} lg:flex flex-wrap gap-2.5 mb-4`}>
         <label className='relative w-full sm:w-80'>
           <span className='absolute left-3 top-1/2 -translate-y-1/2 text-mudo'>
             <Icone nome='busca' className='w-[18px] h-[18px]' />
@@ -161,6 +186,7 @@ export default function Pedidos() {
           />
         </label>
         <Segmento
+          className='w-full sm:w-auto'
           opcoes={[['todos', 'Todos'], ['nao', 'Sem pagamento'], ['hoje', 'Últimas 24 h']]}
           valor={filtro}
           aoMudar={setFiltro}
@@ -190,6 +216,11 @@ export default function Pedidos() {
                     {STATUS[s].rotulo}
                     <Etiqueta className={STATUS[s].cor}>{lista.length}</Etiqueta>
                   </h3>
+                  {s === 'entregue' && lista.length > 0 && (
+                    <Botao tipo='verde' className='lg:hidden' onClick={pedirArquivamento}>
+                      <Icone nome='arquivo' /> Arquivar entregues
+                    </Botao>
+                  )}
                   {mostrados.map((p) => (
                     <CartaoPedido
                       key={p.id}
@@ -218,6 +249,7 @@ export default function Pedidos() {
 
       <DetalhePedido
         pedido={aberto && (aberto.arquivado ? aberto : pedidos.find((p) => p.id === aberto.id))}
+        avisa={!!config.avisarWhatsApp}
         aoFechar={() => setAberto(null)}
         aoAvancar={avancar}
         aoPagar={(p) => alternarPago(p).catch(() => {})}
@@ -240,7 +272,7 @@ export default function Pedidos() {
   );
 }
 
-function DetalhePedido({ pedido, aoFechar, aoAvancar, aoPagar, aoWhatsApp, aoCancelar }) {
+function DetalhePedido({ pedido, avisa, aoFechar, aoAvancar, aoPagar, aoWhatsApp, aoCancelar }) {
   if (!pedido) return null;
   const st = STATUS[pedido.status] || STATUS.entregue;
   const somenteLeitura = !!pedido.arquivado;
@@ -279,20 +311,29 @@ function DetalhePedido({ pedido, aoFechar, aoAvancar, aoPagar, aoWhatsApp, aoCan
         <span>{brl(valorPedido(pedido))}</span>
       </div>
       {!somenteLeitura && (
-        <div className='grid grid-cols-2 gap-2'>
-          <Botao onClick={() => aoPagar(pedido)}>{pedido.pago ? 'Marcar a pagar' : 'Marcar pago'}</Botao>
-          {pedido.phone ? <Botao onClick={() => aoWhatsApp(pedido)}>WhatsApp</Botao> : <span />}
-          {pedido.status === 'recente' && (
-            <Botao tipo='perigo' onClick={() => aoCancelar(pedido)}>
-              Cancelar pedido
-            </Botao>
-          )}
-          {st.proximo && (
-            <Botao tipo='verde' className={pedido.status === 'recente' ? '' : 'col-span-2'} onClick={() => aoAvancar(pedido)}>
-              {st.acao}
-            </Botao>
-          )}
-        </div>
+        <>
+          <div className='flex items-center justify-between gap-4'>
+            <span>
+              Pagamento recebido
+              <small className='block text-[13px] text-mudo'>{pedido.pago ? 'pago' : 'Pix ou cartão na retirada'}</small>
+            </span>
+            <Chave ligado={!!pedido.pago} rotulo='Pagamento recebido' aoMudar={() => aoPagar(pedido)} />
+          </div>
+          <div className='grid grid-cols-2 gap-2'>
+            {pedido.phone && <Botao onClick={() => aoWhatsApp(pedido)}>WhatsApp</Botao>}
+            {pedido.status === 'recente' && (
+              <Botao tipo='perigo' onClick={() => aoCancelar(pedido)}>
+                Cancelar
+              </Botao>
+            )}
+            {st.proximo && (
+              <Botao tipo='verde' className='col-span-2' onClick={() => aoAvancar(pedido)}>
+                {st.acao}
+                {st.proximo === 'preparado' && avisa && pedido.phone ? ' e avisar' : ''}
+              </Botao>
+            )}
+          </div>
+        </>
       )}
     </Modal>
   );

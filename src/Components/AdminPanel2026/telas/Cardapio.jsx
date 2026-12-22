@@ -192,14 +192,31 @@ export default function Cardapio() {
 
   return (
     <>
-      <Cabecalho titulo='Cardápio' subtitulo={`${noSite} de ${pizzas.length} sabores aparecem no site.`}>
-        <Botao tipo='tomate' onClick={abrirNova}>
-          <Icone nome='mais2' /> Nova pizza
-        </Botao>
+      <Cabecalho
+        className={editando ? 'hidden lg:flex' : ''}
+        titulo='Cardápio'
+        subtitulo={`${noSite} de ${pizzas.length} sabores aparecem no site.`}
+      >
+        <span className='hidden lg:block'>
+          <Botao tipo='tomate' onClick={abrirNova}>
+            <Icone nome='mais2' /> Nova pizza
+          </Botao>
+        </span>
       </Cabecalho>
 
+      {!editando && (
+        <button
+          type='button'
+          onClick={abrirNova}
+          aria-label='Nova pizza'
+          className='lg:hidden fixed right-4 bottom-24 z-30 w-14 h-14 rounded-2xl bg-tomate text-white grid place-items-center shadow-[0_8px_20px_rgba(228,67,45,0.4)]'
+        >
+          <Icone nome='mais2' className='w-7 h-7' />
+        </button>
+      )}
+
       <div className='grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start'>
-        <Cartao className={`${editando ? 'hidden lg:block' : ''} p-0 lg:p-0 overflow-hidden`}>
+        <Cartao className={`${editando ? 'hidden lg:block' : 'mb-16 lg:mb-0'} p-0 lg:p-0 overflow-hidden`}>
           {!carregado.pizzas && <Vazio>Carregando cardápio...</Vazio>}
           {pizzas.map((p) => (
             <div
@@ -211,7 +228,7 @@ export default function Cardapio() {
                 <span className='min-w-0'>
                   <b className='block truncate'>{p.name}</b>
                   <small className='text-[13px] text-mudo'>
-                    {brl(p.price)} · {p.categoria === 'doce' ? 'doce' : 'salgada'}
+                    {brl(p.price)}<span className='hidden lg:inline'> · {p.categoria === 'doce' ? 'doce' : 'salgada'}</span>
                     {p.vegana ? ' · vegana' : ''} ·{' '}
                     <span className={Number(p.qty) ? '' : 'text-tomate font-semibold'}>{Number(p.qty) ? `${p.qty} em estoque` : 'esgotada'}</span>
                   </small>

@@ -10,9 +10,19 @@ export default function Estoque() {
 
   return (
     <>
-      <Cabecalho titulo='Estoque' subtitulo='Pizzas disponíveis para venda. O cliente não consegue pedir além do que está aqui.' />
+      <Cabecalho
+        titulo='Estoque'
+        subtitulo={
+          <>
+            <span className='lg:hidden'>
+              {total} pizzas · {zerados.length} sabor{zerados.length === 1 ? '' : 'es'} esgotado{zerados.length === 1 ? '' : 's'}
+            </span>
+            <span className='hidden lg:inline'>Pizzas disponíveis para venda. O cliente não consegue pedir além do que está aqui.</span>
+          </>
+        }
+      />
 
-      <div className='grid gap-3 grid-cols-2 lg:grid-cols-3 mb-4'>
+      <div className='hidden lg:grid gap-3 grid-cols-3 mb-4'>
         <Kpi rotulo='Pizzas em estoque' valor={total} />
         <Kpi rotulo='Sabores zerados' valor={zerados.length} cor={zerados.length ? 'text-tomate' : ''} />
       </div>
@@ -27,7 +37,7 @@ export default function Estoque() {
               <span className='flex items-center gap-3 min-w-0'>
                 <Miniatura url={urlDaFoto(p.thumb)} nome={p.name} className='w-10 h-10' />
                 <span className='min-w-0'>
-                  <b className='block truncate'>{p.name}</b>
+                  <b className='block leading-tight lg:truncate'>{p.name}</b>
                   <small className={`text-[13px] ${baixo ? 'text-tomate font-semibold' : 'text-mudo'}`}>
                     {qtd === 0 ? 'esgotada' : baixo ? 'acabando' : 'ok'}
                     {p.ativo === false ? ' · fora do site' : ''}
@@ -37,7 +47,7 @@ export default function Estoque() {
               <span className='col-span-2 lg:col-span-1 row-start-2 lg:row-start-auto h-3 rounded-full bg-fundo'>
                 <i className={`block h-3 rounded-full ${baixo ? 'bg-tomate' : 'bg-folha'}`} style={{ width: `${(qtd / maior) * 100}%` }} />
               </span>
-              <span className='flex items-center gap-1.5'>
+              <span className='flex items-center gap-1 lg:gap-1.5'>
                 <button
                   type='button'
                   onClick={() => ajustarEstoque(p.id, -1).catch(() => {})}
@@ -55,7 +65,7 @@ export default function Estoque() {
                   aria-label={`Estoque de ${p.name}`}
                   onBlur={(e) => Number(e.target.value) !== qtd && definirEstoque(p.id, e.target.value).catch(() => {})}
                   onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-                  className={`w-14 min-h-11 text-center text-lg font-bold rounded-xl border border-transparent hover:border-linha focus:border-linha bg-transparent ${qtd ? '' : 'text-tomate'}`}
+                  className={`w-11 lg:w-14 min-h-11 text-center text-lg font-bold rounded-xl border border-transparent hover:border-linha focus:border-linha bg-transparent ${qtd ? '' : 'text-tomate'}`}
                 />
                 <button
                   type='button'
