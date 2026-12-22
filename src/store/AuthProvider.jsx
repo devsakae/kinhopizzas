@@ -5,6 +5,7 @@ import { auth } from './Firebase';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
+  const [carregando, setCarregando] = useState(true);
 
   const googleSignIn = async () => {
     const provider = new GoogleAuthProvider();
@@ -17,6 +18,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
+      setCarregando(false);
     });
     return () => {
       unsubscribe();
@@ -25,6 +27,7 @@ export const AuthProvider = ({ children }) => {
 
   const value = {
     user,
+    carregando,
     googleSignIn,
     googleSignOut
   }
