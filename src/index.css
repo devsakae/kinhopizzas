@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+@theme
+{
+  --color-verde: #1b4332;
+  --color-folha: #2d6a4f;
+  --color-menta: #d8f0e2;
+  --color-tomate: #e4432d;
+  --color-tomate-claro: #fde5e0;
+  --color-ouro: #a06a16;
+  --color-ouro-claro: #fbefd9;
+  --color-fundo: #f6f4ef;
+  --color-linha: #e3e0d8;
+  --color-tinta: #17201b;
+  --color-mudo: #5f6b64;
+  --font-admin: 'Figtree', system-ui, sans-serif;
+}
+
 @layer base
 {
 
@@ -57,10 +73,16 @@ body
     color: var(--kinho-cream);
     background-color: var(--kinho-green);
   }
+}
 
-  button
+@layer base
+{
+  @media (prefers-color-scheme: dark)
   {
-    color: #213547;
+    button
+    {
+      color: #213547;
+    }
   }
 }
 
