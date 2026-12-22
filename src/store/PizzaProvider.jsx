@@ -52,6 +52,7 @@ export const PizzaProvider = ({ portalFunction, children }) => {
         id: addPack.sabor.id,
         price: addPack.sabor.price,
         qty: addPack.items,
+        ...(Array.isArray(addPack.sabor.itens) ? { itens: addPack.sabor.itens } : {}),
       },
     ]);
   };
@@ -73,6 +74,7 @@ export const PizzaProvider = ({ portalFunction, children }) => {
         id: sabor.id,
         price: sabor.price,
         qty: 1,
+        ...(Array.isArray(sabor.itens) ? { itens: sabor.itens } : {}),
       },
     ]);
   };
