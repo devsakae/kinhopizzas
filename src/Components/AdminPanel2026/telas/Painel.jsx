@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useAdmin } from '../AdminContext';
 import { Barras, Cabecalho, Cartao, Etiqueta, Kpi, Miniatura, Titulo, Vazio } from '../ui';
 import {
-  brl, brlCurto, dataPedido, diaMaisComum, ESTOQUE_BAIXO, itensPedido, nomeCliente, qtdPizzas, STATUS, tempoDesde, valorPedido,
+  brl, brlCurto, dataPedido, diaMaisComum, ESTOQUE_BAIXO, itensPedido, saboresParaAssar, nomeCliente, qtdPizzas, STATUS, tempoDesde, valorPedido,
 } from '../util';
 
 const SETE_DIAS = 7 * 24 * 60 * 60 * 1000;
@@ -22,9 +22,11 @@ export default function Painel() {
   const porSabor = (() => {
     const soma = {};
     fila.forEach((p) =>
-      itensPedido(p).forEach((i) => {
-        soma[i.name] = (soma[i.name] || 0) + (Number(i.qty) || 0);
-      }),
+      itensPedido(p).forEach((item) =>
+        saboresParaAssar(item, pizzas).forEach((i) => {
+          soma[i.name] = (soma[i.name] || 0) + i.qty;
+        }),
+      ),
     );
     return Object.entries(soma)
       .map(([rotulo, valor]) => ({ rotulo, valor }))
@@ -100,7 +102,7 @@ export default function Painel() {
         <Cartao>
           <Titulo>O que assar agora, por sabor</Titulo>
           <Barras itens={porSabor} vazio='Nenhum pedido na fila.' />
-          <p className='text-[13px] text-mudo mt-3'>Soma das pizzas dos pedidos na fila.</p>
+          <p className='text-[13px] text-mudo mt-3'>Soma das pizzas dos pedidos na fila, com os combos separados por sabor.</p>
         </Cartao>
 
         <div className='grid gap-4 content-start'>

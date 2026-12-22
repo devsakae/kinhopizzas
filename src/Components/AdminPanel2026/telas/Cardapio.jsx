@@ -3,10 +3,56 @@ import { useAdmin } from '../AdminContext';
 import { Botao, Cabecalho, campo, Cartao, Chave, Etiqueta, Icone, Miniatura, Rotulo, Vazio } from '../ui';
 import { brl, idDaPizza } from '../util';
 
-const pizzaVazia = (ordem, preco) => ({
-  id: '', name: '', description: '', categoria: 'salgada', price: preco, qty: 0, ordem,
-  vegana: false, ingredients: [], thumb: '', photo: '', ativo: true,
+const pizzaVazia = (ordem, preco, categoria = 'salgada', name = '') => ({
+  id: idDaPizza(name), name, description: '', categoria, price: preco, qty: 0, ordem,
+  vegana: false, ingredients: [], itens: [], thumb: '', photo: '', ativo: true,
 });
+
+const totalDoCombo = (itens) => (itens || []).reduce((s, i) => s + (Number(i.qty) || 0), 0);
+
+function Composicao({ itens, sabores, aoMudar }) {
+  const usados = itens.map((i) => i.id);
+  const livres = sabores.filter((s) => !usados.includes(s.id));
+  const muda = (idx, dados) => aoMudar(itens.map((i, n) => (n === idx ? { ...i, ...dados } : i)));
+
+  return (
+    <div className='grid gap-2 text-[13px] font-semibold text-mudo'>
+      Pizzas do combo
+      {itens.map((item, idx) => (
+        <div key={idx} className='flex items-center gap-1.5'>
+          <select
+            id={`combo-sabor-${idx}`}
+            aria-label='Sabor'
+            className={campo}
+            value={item.id}
+            onChange={(e) => muda(idx, { id: e.target.value })}
+          >
+            {sabores
+              .filter((s) => s.id === item.id || !usados.includes(s.id))
+              .map((s) => (
+                <option key={s.id} value={s.id}>{s.name}</option>
+              ))}
+          </select>
+          <button type='button' aria-label='Uma a menos' onClick={() => muda(idx, { qty: Math.max(1, item.qty - 1) })} className='w-11 h-11 shrink-0 grid place-items-center rounded-xl border border-linha bg-white text-tinta'>
+            <Icone nome='menos' />
+          </button>
+          <b className='w-7 text-center text-base text-tinta'>{item.qty}</b>
+          <button type='button' aria-label='Uma a mais' onClick={() => muda(idx, { qty: item.qty + 1 })} className='w-11 h-11 shrink-0 grid place-items-center rounded-xl border border-linha bg-white text-tinta'>
+            <Icone nome='mais2' />
+          </button>
+          <button type='button' aria-label='Tirar do combo' onClick={() => aoMudar(itens.filter((_, n) => n !== idx))} className='w-11 h-11 shrink-0 grid place-items-center rounded-xl text-tomate hover:bg-tomate-claro'>
+            <Icone nome='lixo' />
+          </button>
+        </div>
+      ))}
+      {livres.length > 0 && (
+        <Botao onClick={() => aoMudar([...itens, { id: livres[0].id, qty: 1 }])}>
+          <Icone nome='mais2' /> Adicionar sabor
+        </Botao>
+      )}
+    </div>
+  );
+}
 
 function Editor({ inicial, nova, aoFechar }) {
   const { pizzas, fotos, urlDaFoto, salvarPizza } = useAdmin();
@@ -16,6 +62,12 @@ function Editor({ inicial, nova, aoFechar }) {
   const [salvando, setSalvando] = useState(false);
 
   const todosIngredientes = [...new Set(pizzas.flatMap((p) => p.ingredients || []))].sort();
+  const combo = pizza.categoria === 'combo';
+  const sabores = pizzas.filter((p) => p.categoria !== 'combo' && p.id !== pizza.id);
+  const itens = (pizza.itens || []).filter((i) => sabores.some((s) => s.id === i.id));
+  const qtdCombo = totalDoCombo(itens);
+  const somaAvulsa = itens.reduce((s, i) => s + (Number(sabores.find((p) => p.id === i.id)?.price) || 0) * i.qty, 0);
+  const economia = somaAvulsa - (Number(pizza.price) || 0);
   const miniaturas = fotos.filter((f) => f.nome.startsWith('thumb-'));
   const fotosGrandes = fotos.filter((f) => !f.nome.startsWith('thumb-'));
 
@@ -38,11 +90,21 @@ function Editor({ inicial, nova, aoFechar }) {
     if (!pizza.name.trim() || !pizza.description.trim()) return setErro('Preencha nome e descrição.');
     if (!(Number(pizza.price) > 0)) return setErro('Informe um preço maior que zero.');
     if (!pizza.id) return setErro('O nome precisa ter ao menos uma letra ou número.');
+    if (combo && qtdCombo < 2) return setErro('Um combo precisa ter pelo menos 2 pizzas.');
+    const nomeDe = (id) => sabores.find((s) => s.id === id)?.name || id;
+    const extras = combo
+      ? {
+          itens: itens.map((i) => ({ id: i.id, name: nomeDe(i.id), qty: Number(i.qty) || 1 })),
+          ingredients: itens.map((i) => `${i.qty} ${nomeDe(i.id)}`),
+          vegana: itens.every((i) => sabores.find((s) => s.id === i.id)?.vegana === true),
+        }
+      : { itens: null };
     setSalvando(true);
     try {
       await salvarPizza(
         {
           ...pizza,
+          ...extras,
           name: pizza.name.trim(),
           description: pizza.description.trim(),
           price: Number(pizza.price),
@@ -65,7 +127,7 @@ function Editor({ inicial, nova, aoFechar }) {
         <button type='button' onClick={aoFechar} className='lg:hidden w-10 h-10 grid place-items-center rounded-xl border border-linha' aria-label='Voltar'>
           <Icone nome='voltar' />
         </button>
-        <h2 className='text-xl font-bold'>{nova ? 'Nova pizza' : `Editando ${inicial.name}`}</h2>
+        <h2 className='text-xl font-bold'>{nova ? (combo ? 'Novo combo' : 'Nova pizza') : `Editando ${inicial.name}`}</h2>
       </div>
 
       <div className='flex items-center gap-3.5 bg-fundo rounded-xl p-3'>
@@ -73,8 +135,12 @@ function Editor({ inicial, nova, aoFechar }) {
         <div className='min-w-0'>
           <b className='text-[17px]'>{pizza.name || 'Nome da pizza'}</b>
           <p className='text-sm text-mudo'>{pizza.description || 'Descrição'}</p>
+          {combo && qtdCombo > 0 && (
+            <p className='text-[13px] text-folha font-semibold'>{itens.map((i) => `${i.qty} ${sabores.find((s) => s.id === i.id)?.name}`).join(', ')}</p>
+          )}
           <b className='text-tomate'>{brl(pizza.price)}</b>
-          {pizza.vegana && <Etiqueta className='bg-menta text-folha ml-2'>vegana</Etiqueta>}
+          {combo && <Etiqueta className='bg-ouro-claro text-ouro ml-2'>combo · {qtdCombo} pizzas</Etiqueta>}
+          {!combo && pizza.vegana && <Etiqueta className='bg-menta text-folha ml-2'>vegana</Etiqueta>}
         </div>
       </div>
 
@@ -101,15 +167,34 @@ function Editor({ inicial, nova, aoFechar }) {
           <select id='pz-cat' className={campo} value={pizza.categoria} onChange={(e) => muda('categoria', e.target.value)}>
             <option value='salgada'>Salgada</option>
             <option value='doce'>Doce</option>
+            <option value='combo'>Combo</option>
           </select>
         </Rotulo>
-        <div className='grid gap-1 text-[13px] font-semibold text-mudo'>
-          Vegana
-          <span className='min-h-11 flex items-center'>
-            <Chave ligado={pizza.vegana} rotulo='Vegana' aoMudar={() => muda('vegana', !pizza.vegana)} />
-          </span>
-        </div>
+        {!combo && (
+          <div className='grid gap-1 text-[13px] font-semibold text-mudo'>
+            Vegana
+            <span className='min-h-11 flex items-center'>
+              <Chave ligado={pizza.vegana} rotulo='Vegana' aoMudar={() => muda('vegana', !pizza.vegana)} />
+            </span>
+          </div>
+        )}
       </div>
+
+      {combo && (
+        <>
+          <Composicao itens={itens} sabores={sabores} aoMudar={(novos) => muda('itens', novos)} />
+          {qtdCombo > 0 && (
+            <p className='text-sm bg-fundo rounded-xl px-3 py-2'>
+              {qtdCombo} pizzas · avulsas custariam <b>{brl(somaAvulsa)}</b>
+              {economia > 0 ? (
+                <> · o cliente economiza <b className='text-folha'>{brl(economia)}</b></>
+              ) : (
+                <b className='text-tomate'> · o preço do combo não está abaixo do avulso</b>
+              )}
+            </p>
+          )}
+        </>
+      )}
       <div className='grid grid-cols-2 gap-2.5'>
         <Rotulo texto='Miniatura'>
           <select id='pz-thumb' className={campo} value={pizza.thumb} onChange={(e) => muda('thumb', e.target.value)}>
@@ -131,7 +216,7 @@ function Editor({ inicial, nova, aoFechar }) {
         </Rotulo>
       </div>
 
-      <div className='grid gap-1.5 text-[13px] font-semibold text-mudo'>
+      <div className={`${combo ? 'hidden' : 'grid'} gap-1.5 text-[13px] font-semibold text-mudo`}>
         Ingredientes
         <div className='flex flex-wrap gap-1.5'>
           {(pizza.ingredients || []).map((ing) => (
@@ -175,7 +260,7 @@ function Editor({ inicial, nova, aoFechar }) {
       <div className='grid grid-cols-2 gap-2 sticky bottom-20 lg:static bg-white pt-2'>
         <Botao onClick={aoFechar}>Descartar</Botao>
         <Botao tipo='verde' type='submit' disabled={salvando}>
-          {salvando ? 'Salvando...' : nova ? 'Criar pizza' : 'Salvar alterações'}
+          {salvando ? 'Salvando...' : nova ? (combo ? 'Criar combo' : 'Criar pizza') : 'Salvar alterações'}
         </Botao>
       </div>
     </form>
@@ -188,6 +273,9 @@ export default function Cardapio() {
 
   const proximaOrdem = Math.max(0, ...pizzas.map((p) => Number(p.ordem) || 0)) + 10;
   const abrirNova = () => setEditando({ nova: true, pizza: pizzaVazia(proximaOrdem, Number(config.precoPadrao) || 38) });
+  const qtdCombos = pizzas.filter((p) => p.categoria === 'combo').length;
+  const abrirNovoCombo = () =>
+    setEditando({ nova: true, pizza: pizzaVazia(proximaOrdem, 0, 'combo', `Combo ${qtdCombos + 1}`) });
   const noSite = pizzas.filter((p) => p.ativo !== false).length;
 
   return (
@@ -197,6 +285,9 @@ export default function Cardapio() {
         titulo='Cardápio'
         subtitulo={`${noSite} de ${pizzas.length} sabores aparecem no site.`}
       >
+        <Botao onClick={abrirNovoCombo}>
+          <Icone nome='mais2' /> Novo combo
+        </Botao>
         <span className='hidden lg:block'>
           <Botao tipo='tomate' onClick={abrirNova}>
             <Icone nome='mais2' /> Nova pizza
@@ -228,7 +319,12 @@ export default function Cardapio() {
                 <span className='min-w-0'>
                   <b className='block truncate'>{p.name}</b>
                   <small className='text-[13px] text-mudo'>
-                    {brl(p.price)}<span className='hidden lg:inline'> · {p.categoria === 'doce' ? 'doce' : 'salgada'}</span>
+                    {brl(p.price)}
+                    {p.categoria === 'combo' ? (
+                      <span className='text-ouro font-semibold'> · combo de {totalDoCombo(p.itens)}</span>
+                    ) : (
+                      <span className='hidden lg:inline'> · {p.categoria === 'doce' ? 'doce' : 'salgada'}</span>
+                    )}
                     {p.vegana ? ' · vegana' : ''} ·{' '}
                     <span className={Number(p.qty) ? '' : 'text-tomate font-semibold'}>{Number(p.qty) ? `${p.qty} em estoque` : 'esgotada'}</span>
                   </small>

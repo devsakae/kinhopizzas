@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAdmin } from '../AdminContext';
 import { Botao, Cabecalho, campo, Chave, Confirmacao, Etiqueta, Icone, Modal, Segmento, Vazio } from '../ui';
 import {
-  brl, dataPedido, itensPedido, linkWhatsApp, mensagemPronta, nomeCliente, qtdPizzas, STATUS, tempoDesde,
+  brl, composicaoDoItem, dataPedido, itensPedido, linkWhatsApp, mensagemPronta, nomeCliente, qtdPizzas, STATUS, tempoDesde,
   valorPedido,
 } from '../util';
 
@@ -64,7 +64,7 @@ function CartaoPedido({ pedido, somenteLeitura, aoAvancar, aoPagar, aoAbrir, aoW
 }
 
 export default function Pedidos() {
-  const { pedidos, arquivo, carregarArquivo, config, mudarStatus, alternarPago, cancelarPedido, arquivarEntregues } = useAdmin();
+  const { pedidos, pizzas, arquivo, carregarArquivo, config, mudarStatus, alternarPago, cancelarPedido, arquivarEntregues } = useAdmin();
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState('todos');
   const [coluna, setColuna] = useState('recente');
@@ -250,6 +250,7 @@ export default function Pedidos() {
       <DetalhePedido
         pedido={aberto && (aberto.arquivado ? aberto : pedidos.find((p) => p.id === aberto.id))}
         avisa={!!config.avisarWhatsApp}
+        pizzas={pizzas}
         aoFechar={() => setAberto(null)}
         aoAvancar={avancar}
         aoPagar={(p) => alternarPago(p).catch(() => {})}
@@ -272,7 +273,7 @@ export default function Pedidos() {
   );
 }
 
-function DetalhePedido({ pedido, avisa, aoFechar, aoAvancar, aoPagar, aoWhatsApp, aoCancelar }) {
+function DetalhePedido({ pedido, pizzas, avisa, aoFechar, aoAvancar, aoPagar, aoWhatsApp, aoCancelar }) {
   if (!pedido) return null;
   const st = STATUS[pedido.status] || STATUS.entregue;
   const somenteLeitura = !!pedido.arquivado;
@@ -301,6 +302,11 @@ function DetalhePedido({ pedido, avisa, aoFechar, aoAvancar, aoPagar, aoWhatsApp
             <span>
               <b className='text-folha mr-2'>{i.qty}×</b>
               {i.name}
+              {composicaoDoItem(i, pizzas) && (
+                <small className='block text-[13px] text-mudo'>
+                  {composicaoDoItem(i, pizzas).map((c) => `${c.qty} ${c.name}`).join(', ')}
+                </small>
+              )}
             </span>
             <span>{brl(i.price)}</span>
           </div>
