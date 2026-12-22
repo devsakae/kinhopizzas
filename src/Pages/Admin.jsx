@@ -1,17 +1,16 @@
 import { AuthProvider } from "../store/AuthProvider";
 import Check from "../Components/AdminPanel2026/Check";
-import Menu from "../Components/AdminPanel2026/Menu";
-import { PizzaProvider } from "../store/PizzaProvider";
+import Layout from "../Components/AdminPanel2026/Layout";
+import { AdminProvider } from "../Components/AdminPanel2026/AdminContext";
 
 const Admin = () => {
   return (
     <AuthProvider>
-      <PizzaProvider>
-        <main className="flex flex-col items-center justify-center h-screen">
-          hey
-          <Check><Menu /></Check>
-        </main>
-      </PizzaProvider>
+      <Check>
+        <AdminProvider>
+          <Layout />
+        </AdminProvider>
+      </Check>
     </AuthProvider>
   )
 }
