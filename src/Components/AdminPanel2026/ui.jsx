@@ -45,11 +45,11 @@ export const Cartao = ({ className = '', children }) => (
 
 export const Titulo = ({ children }) => <h2 className='text-lg font-bold mb-3'>{children}</h2>;
 
-export const Cabecalho = ({ titulo, subtitulo, children }) => (
-  <div className='flex flex-wrap items-end justify-between gap-3 mb-5'>
+export const Cabecalho = ({ titulo, subtitulo, children, className = '' }) => (
+  <div className={`flex flex-wrap items-end justify-between gap-3 mb-4 lg:mb-5 ${className}`}>
     <div>
-      <h1 className='text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight'>{titulo}</h1>
-      {subtitulo && <p className='text-mudo mt-1'>{subtitulo}</p>}
+      <h1 className='text-[26px] lg:text-4xl font-extrabold tracking-tight leading-tight'>{titulo}</h1>
+      {subtitulo && <p className='text-mudo text-[15px] lg:text-base mt-1'>{subtitulo}</p>}
     </div>
     {children && <div className='flex flex-wrap gap-2'>{children}</div>}
   </div>
@@ -73,10 +73,10 @@ export const Botao = ({ tipo = 'claro', className = '', children, ...props }) =>
 );
 
 export const Kpi = ({ rotulo, valor, detalhe, destaque = false, cor = '' }) => (
-  <div className={`rounded-2xl p-4 border ${destaque ? 'bg-tomate border-tomate text-white' : 'bg-white border-linha'}`}>
-    <span className={`text-sm ${destaque ? 'text-white/90' : 'text-mudo'}`}>{rotulo}</span>
-    <b className={`block text-3xl font-extrabold tracking-tight leading-tight ${cor}`}>{valor}</b>
-    {detalhe && <span className={`text-sm font-semibold ${destaque ? 'text-white/90' : 'text-folha'}`}>{detalhe}</span>}
+  <div className={`rounded-2xl p-3 lg:p-4 border ${destaque ? 'bg-tomate border-tomate text-white' : 'bg-white border-linha'}`}>
+    <span className={`block text-[13px] lg:text-sm leading-tight ${destaque ? 'text-white/90' : 'text-mudo'}`}>{rotulo}</span>
+    <b className={`block text-xl lg:text-3xl font-extrabold tracking-tight leading-tight mt-1 ${cor}`}>{valor}</b>
+    {detalhe && <span className={`block text-[13px] lg:text-sm font-semibold leading-tight mt-0.5 ${destaque ? 'text-white/90' : 'text-folha'}`}>{detalhe}</span>}
   </div>
 );
 

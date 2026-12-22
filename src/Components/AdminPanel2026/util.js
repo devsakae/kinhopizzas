@@ -47,6 +47,18 @@ export const telasDoPapel = (papel) => TELAS.filter((t) => t.papeis.includes(pap
 export const brl = (valor) =>
   Number(valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
+export const brlCurto = (valor) => {
+  const n = Number(valor || 0);
+  const casas = Number.isInteger(n) ? 0 : 2;
+  return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: casas, maximumFractionDigits: casas });
+};
+
+export const diaMaisComum = (pedidos) => {
+  const conta = {};
+  pedidos.forEach((p) => p.dia_retirada && (conta[p.dia_retirada] = (conta[p.dia_retirada] || 0) + 1));
+  return Object.entries(conta).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+};
+
 export const nomeCliente = (pedido) =>
   (pedido?.usuario || pedido?.notes || pedido?.nome_teste || '').trim() || 'Sem nome';
 

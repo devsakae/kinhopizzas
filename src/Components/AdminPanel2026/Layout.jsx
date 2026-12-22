@@ -96,11 +96,13 @@ export default function Layout() {
       </aside>
 
       <div className='min-w-0'>
-        <header className='lg:hidden flex items-center gap-2.5 px-4 pt-4 pb-1 font-extrabold text-lg text-verde'>
-          <img src='/logo.png' alt='' className='w-8 h-8 object-contain' />
-          Kinho admin
-        </header>
-        <main className='px-4 lg:px-[3vw] pt-4 lg:pt-7 pb-28 lg:pb-12 max-w-[1400px]'>
+        <main className='px-4 lg:px-[3vw] pt-[max(16px,env(safe-area-inset-top))] lg:pt-7 pb-28 lg:pb-12 max-w-[1400px]'>
+          {!ABAS_CELULAR.includes(atual) && atual !== 'mais' && (
+            <a href='#mais' className='lg:hidden inline-flex items-center gap-1 -ml-1.5 mb-1 min-h-11 pr-3 font-semibold text-folha'>
+              <Icone nome='voltar' />
+              Mais
+            </a>
+          )}
           <Tela />
         </main>
       </div>
