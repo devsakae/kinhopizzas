@@ -62,7 +62,11 @@ export const diaMaisComum = (pedidos) => {
 export const nomeCliente = (pedido) =>
   (pedido?.usuario || pedido?.notes || pedido?.nome_teste || '').trim() || 'Sem nome';
 
-export const qtdPizzas = (pedido) => Number(pedido?.total_pizzas) || 0;
+export const qtdPizzas = (pedido, pizzas = []) => {
+  const itens = Array.isArray(pedido?.detalhes) ? pedido.detalhes : [];
+  if (!itens.length) return Number(pedido?.total_pizzas) || 0;
+  return itens.reduce((s, item) => s + saboresParaAssar(item, pizzas).reduce((t, i) => t + i.qty, 0), 0);
+};
 
 export const valorPedido = (pedido) => Number(pedido?.total_valor) || 0;
 
@@ -130,3 +134,16 @@ export const idDaPizza = (nome) =>
 export const idEstoqueDoItem = (itemId) => (itemId === 'massa' ? 'zumassa' : itemId);
 
 export const ESTOQUE_BAIXO = 3;
+
+export const composicaoDoItem = (item, pizzas) => {
+  const atual = pizzas.find((p) => p.id === item.id);
+  const itens = Array.isArray(item.itens) ? item.itens : atual?.categoria === 'combo' ? atual.itens : null;
+  if (!Array.isArray(itens) || !itens.length) return null;
+  return itens.map((c) => ({
+    name: c.name || pizzas.find((p) => p.id === c.id)?.name || c.id,
+    qty: (Number(c.qty) || 0) * (Number(item.qty) || 0),
+  }));
+};
+
+export const saboresParaAssar = (item, pizzas) =>
+  composicaoDoItem(item, pizzas) || [{ name: item.name, qty: Number(item.qty) || 0 }];
